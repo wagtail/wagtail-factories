@@ -86,6 +86,11 @@ class StreamFieldFactory(ParameteredAttribute):
 
     """
 
+    # The stream block factory resolves the nested values itself. Unrolling
+    # them first with factory_boy's DictFactory would read
+    # "<index>__<block_name>__..." as attributes of the block name and drop them.
+    UNROLL_CONTEXT_BEFORE_EVALUATION = False
+
     def __init__(self, block_types, **kwargs):
         super().__init__(**kwargs)
         if isinstance(block_types, dict):
