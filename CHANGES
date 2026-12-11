@@ -1,5 +1,6 @@
 Unreleased
 ==========
+- Fix factory_boy declarations such as ``factory.Iterator`` in nested ``StreamFieldFactory`` paths dropping data or raising an error (#118)
 
 4.5.0
 =====

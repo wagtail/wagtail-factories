@@ -1,3 +1,4 @@
+import factory
 import pytest
 from django.test import TestCase
 from wagtail import blocks
@@ -161,6 +162,76 @@ class PageWithStreamBlockTestCase(PageTreeTestCase):
         )
         assert isinstance(page.body[0].block, ImageBlock)
         assert page.body[0].value is None
+
+
+class LinkBlock(blocks.StructBlock):
+    title = blocks.CharBlock()
+
+
+class LinkStreamBlock(blocks.StreamBlock):
+    link = LinkBlock()
+
+
+class CardBlock(blocks.StructBlock):
+    links = LinkStreamBlock()
+
+
+class CardStreamBlock(blocks.StreamBlock):
+    card = CardBlock()
+
+
+class LinkBlockFactory(wagtail_factories.StructBlockFactory):
+    title = "default title"
+
+    class Meta:
+        model = LinkBlock
+
+
+class LinkStreamBlockFactory(wagtail_factories.StreamBlockFactory):
+    link = factory.SubFactory(LinkBlockFactory)
+
+    class Meta:
+        model = LinkStreamBlock
+
+
+class CardBlockFactory(wagtail_factories.StructBlockFactory):
+    links = wagtail_factories.StreamFieldFactory(LinkStreamBlockFactory)
+
+    class Meta:
+        model = CardBlock
+
+
+class CardStreamBlockFactory(wagtail_factories.StreamBlockFactory):
+    card = factory.SubFactory(CardBlockFactory)
+
+    class Meta:
+        model = CardStreamBlock
+
+
+class StreamFieldFactoryDeclarationsTestCase(PageTreeTestCase):
+    def test_declaration_in_stream_field_path(self):
+        page = PageWithStreamBlockFactory(
+            parent=self.root_page,
+            body__0__struct_block__title=factory.Iterator(["foo"]),
+        )
+        assert page.body[0].value["title"] == "foo"
+
+    def test_declaration_keeps_plain_values_in_other_blocks(self):
+        page = PageWithStreamBlockFactory(
+            parent=self.root_page,
+            body__0__struct_block__title="plain",
+            body__1__struct_block__title=factory.Iterator(["iterator"]),
+        )
+        assert [block.value["title"] for block in page.body] == ["plain", "iterator"]
+
+    def test_declaration_in_nested_stream_field_factory(self):
+        stream = CardStreamBlockFactory(
+            **{
+                "0": "card",
+                "0__card__links__0__link__title": factory.Iterator(["foo"]),
+            }
+        )
+        assert stream[0].value["links"][0].value["title"] == "foo"
 
 
 class EmptyStreamValueTestCase(PageTreeTestCase):
