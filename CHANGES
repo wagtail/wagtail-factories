@@ -1,5 +1,8 @@
 Unreleased
 ==========
+- Add factories for Wagtail's view restriction models: ``BaseViewRestrictionFactory``,
+  ``PageViewRestrictionFactory``, ``CollectionViewRestrictionFactory``,
+  ``PasswordPageRestrictionFactory`` and ``PasswordCollectionRestrictionFactory``
 
 4.5.0
 =====

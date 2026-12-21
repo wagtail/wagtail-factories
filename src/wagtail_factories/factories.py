@@ -1,18 +1,31 @@
 import logging
 
 import factory
+import factory.fuzzy
 from django.utils.text import slugify
 from factory import errors, utils
 from factory.declarations import ParameteredAttribute
 from factory.django import DjangoModelFactory
 from wagtail.documents import get_document_model
 from wagtail.images import get_image_model
-from wagtail.models import Collection, Page, Site
+from wagtail.models import (
+    BaseViewRestriction,
+    Collection,
+    CollectionViewRestriction,
+    Page,
+    PageViewRestriction,
+    Site,
+)
 
 __all__ = [
+    "BaseViewRestrictionFactory",
     "CollectionFactory",
+    "CollectionViewRestrictionFactory",
     "ImageFactory",
     "PageFactory",
+    "PageViewRestrictionFactory",
+    "PasswordCollectionRestrictionFactory",
+    "PasswordPageRestrictionFactory",
     "SiteFactory",
     "DocumentFactory",
 ]
@@ -111,6 +124,39 @@ class PageFactory(MP_NodeFactory):
 
     class Meta:
         model = Page
+
+
+class BaseViewRestrictionFactory(DjangoModelFactory):
+    restriction_type = factory.fuzzy.FuzzyChoice(
+        [value for value, _label in BaseViewRestriction.RESTRICTION_CHOICES]
+    )
+    password = factory.Faker("text", max_nb_chars=20)
+
+    class Meta:
+        model = BaseViewRestriction
+        abstract = True
+
+
+class PageViewRestrictionFactory(BaseViewRestrictionFactory):
+    page = factory.SubFactory(PageFactory)
+
+    class Meta:
+        model = PageViewRestriction
+
+
+class CollectionViewRestrictionFactory(BaseViewRestrictionFactory):
+    collection = factory.SubFactory(CollectionFactory)
+
+    class Meta:
+        model = CollectionViewRestriction
+
+
+class PasswordPageRestrictionFactory(PageViewRestrictionFactory):
+    restriction_type = BaseViewRestriction.PASSWORD
+
+
+class PasswordCollectionRestrictionFactory(CollectionViewRestrictionFactory):
+    restriction_type = BaseViewRestriction.PASSWORD
 
 
 class CollectionMemberFactory(DjangoModelFactory):

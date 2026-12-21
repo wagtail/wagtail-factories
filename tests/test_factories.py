@@ -1,6 +1,12 @@
 import pytest
 from wagtail import blocks
-from wagtail.models import Page, Site
+from wagtail.models import (
+    BaseViewRestriction,
+    CollectionViewRestriction,
+    Page,
+    PageViewRestriction,
+    Site,
+)
 
 import wagtail_factories
 from tests.testapp.factories import MyTestPageFactory, MyTestPageGetOrCreateFactory
@@ -124,6 +130,53 @@ def test_site_multiple_no_args_or_kwargs():
     wagtail_factories.SiteFactory()
     wagtail_factories.SiteFactory()
     assert Site.objects.count() == 4
+
+
+@pytest.mark.django_db
+def test_page_view_restriction_factory():
+    restriction = wagtail_factories.PageViewRestrictionFactory()
+
+    assert isinstance(restriction, PageViewRestriction)
+    assert restriction.page.pk is not None
+    assert restriction.restriction_type in dict(BaseViewRestriction.RESTRICTION_CHOICES)
+    assert restriction.password
+
+
+@pytest.mark.django_db
+def test_page_view_restriction_factory_with_page():
+    page = wagtail_factories.PageFactory(parent=None)
+
+    restriction = wagtail_factories.PageViewRestrictionFactory(page=page)
+
+    assert restriction.page == page
+
+
+@pytest.mark.django_db
+def test_password_page_restriction_factory():
+    restriction = wagtail_factories.PasswordPageRestrictionFactory()
+
+    assert isinstance(restriction, PageViewRestriction)
+    assert restriction.restriction_type == BaseViewRestriction.PASSWORD
+    assert restriction.password
+
+
+@pytest.mark.django_db
+def test_collection_view_restriction_factory():
+    restriction = wagtail_factories.CollectionViewRestrictionFactory()
+
+    assert isinstance(restriction, CollectionViewRestriction)
+    assert restriction.collection.name == "Test collection"
+    assert restriction.restriction_type in dict(BaseViewRestriction.RESTRICTION_CHOICES)
+    assert restriction.password
+
+
+@pytest.mark.django_db
+def test_password_collection_restriction_factory():
+    restriction = wagtail_factories.PasswordCollectionRestrictionFactory()
+
+    assert isinstance(restriction, CollectionViewRestriction)
+    assert restriction.restriction_type == BaseViewRestriction.PASSWORD
+    assert restriction.password
 
 
 @pytest.mark.django_db
