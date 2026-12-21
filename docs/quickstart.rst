@@ -68,3 +68,33 @@ Usage
         # Parameters are propagated.
         assert my_page.title == "My great page"
         assert my_page.body[0].value["items"][0].value["label"] == "Slide 1"
+
+
+View restrictions
+=================
+
+Factories are available for Wagtail's page and collection view restrictions:
+
+.. code-block:: python
+
+    import wagtail_factories
+    from wagtail.models import BaseViewRestriction
+
+    # A page restriction with a random restriction type and password.
+    page_restriction = wagtail_factories.PageViewRestrictionFactory()
+
+    # A collection restriction.
+    collection_restriction = wagtail_factories.CollectionViewRestrictionFactory()
+
+    # Restrict a page with a password.
+    password_restriction = wagtail_factories.PasswordPageRestrictionFactory()
+
+    # The generated values can be overridden like any other factory field.
+    login_restriction = wagtail_factories.PageViewRestrictionFactory(
+        restriction_type=BaseViewRestriction.LOGIN,
+        password="",
+    )
+
+``BaseViewRestrictionFactory`` is an abstract factory for Wagtail's
+``BaseViewRestriction`` model. Extend it when adding support for another
+view restriction model.
